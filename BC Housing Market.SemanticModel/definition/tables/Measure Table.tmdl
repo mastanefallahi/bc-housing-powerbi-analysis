@@ -1,0 +1,292 @@
+table 'Measure Table'
+	lineageTag: d05351cb-3989-4df5-b3b6-c7a72779f947
+
+	measure 'Total Housing Starts' = ```
+			
+			    SUM('CMHC Starts Historical'[Starts])
+			```
+		formatString: #,0
+		lineageTag: ca8171f1-b5b3-41c9-9ea6-ef10010f505a
+
+	measure 'Housing Starts Y Growth %' = ```
+			
+			VAR CurrentYearStarts =
+			    [Total Housing Starts]
+			VAR PreviousYearStarts =
+			    CALCULATE(
+			        [Total Housing Starts],
+			        SAMEPERIODLASTYEAR('DateTable_'[Date])
+			    )
+			RETURN
+			    DIVIDE(
+			        CurrentYearStarts - PreviousYearStarts,
+			        PreviousYearStarts
+			    )
+			   
+			```
+		isHidden
+		lineageTag: b69d9f3b-6ce0-4c45-a713-5c6e90b32837
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Rental Starts' =
+			
+			CALCULATE([Total Housing Starts], 'DimHousingType'[Housing Type]="Rental")
+		formatString: #,0
+		lineageTag: 67bfe6a5-064a-441f-8b61-76b73763a222
+
+	measure 'Average Vacancy Rate %' = ```
+			
+			    CALCULATE(AVERAGE('CMHC vacancy rates'[Vacancy Rate (%)]),
+			    USERELATIONSHIP('CMHC vacancy rates'[Date], DateTable_[Date]))
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: d5f934ea-69d1-4860-8aa7-0e33018c81b2
+
+	measure '% Condo Starts (Condo / All)' = ```
+			
+			    CALCULATE(DIVIDE([Total Condo Starts], [Total Housing Starts]), REMOVEFILTERS(DimHousingType[Housing Type]))
+			```
+		formatString: 0%;-0%;0%
+		lineageTag: 4a6993e1-bb52-48b2-89ab-9a3b1a9ce3b8
+
+	measure 'Total Homeowner Starts' =
+			
+			CALCULATE([Total Housing Starts], 'DimHousingType'[Housing Type]="Homeowner")
+		formatString: #,0
+		lineageTag: 8dd59a12-a5a9-4d47-a504-a1251756d433
+
+	measure '% Rental Starts (Rental / All)' = ```
+			
+			    CALCULATE(DIVIDE([Total Rental Starts], [Total Housing Starts]), REMOVEFILTERS(DimHousingType[Housing Type]))
+			```
+		formatString: 0%;-0%;0%
+		lineageTag: d85e181a-a6f4-40ec-932e-795373b612aa
+
+	measure '% Homeowner Starts (Homeowner / All)' = ```
+			
+			    CALCULATE(DIVIDE([Total Homeowner Starts], [Total Housing Starts]), REMOVEFILTERS(DimHousingType[Housing Type]))
+			```
+		formatString: 0%;-0%;0%
+		lineageTag: 92eb5082-b35d-4d93-99a3-490dea7d3968
+
+	measure 'Total Starts 2024 only' = ```
+			
+			    SUM('CMHC starts by area'[Starts])
+			```
+		formatString: #,0
+		lineageTag: af0d0647-72af-4e02-a053-abb31ab1d1fc
+
+	measure 'Total Starts 2024 only (ignore date slicers)' = ```
+			
+			var totalstarts2024= [Total Starts 2024 only]
+			var allTotalStarts2024 =CALCULATE([Total Starts 2024 only], REMOVEFILTERS(DimRegion),
+			                     REMOVEFILTERS('DimRegion Type'))
+			RETURN 
+			    DIVIDE(totalstarts2024, allTotalStarts2024)
+			```
+		formatString: 0
+		lineageTag: 527f956c-d88a-4959-a34f-feefc0c00d48
+
+	measure 'Total Homeowner Starts (ignore Housing Type slicer)' =
+			
+			CALCULATE([Total Homeowner Starts], REMOVEFILTERS(DimHousingType[Housing Type]))
+		formatString: #,0
+		lineageTag: 65449ba3-d325-45ef-8ed9-89e694ac3964
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Total Condo Starts' =
+			
+			CALCULATE([Total Housing Starts], 'DimHousingType'[Housing Type]="Condo")
+		formatString: #,0
+		lineageTag: 071de8ab-c38d-43b1-bd50-c86de827f416
+
+	measure 'Total Starts YTD' = ```
+			
+			   CALCULATE( TOTALYTD(SUM('CMHC Starts Historical'[Starts]), DateTable_[Date]), 
+			                REMOVEFILTERS(DimHousingType), REMOVEFILTERS(DateTable_))
+			```
+		formatString: 0
+		lineageTag: f4bf9cb3-fc4f-4b2d-888a-7144f348f524
+
+	measure 'Share of All Starts (%)' = ```
+			
+			VAR totalStartsYTD = [Total Housing Starts]
+			VAR totalStarts = CALCULATE([Total Housing Starts], REMOVEFILTERS('DimHousingType'[Housing Type]),
+			                            REMOVEFILTERS(DateTable_[Year]))
+			RETURN 
+			    DIVIDE(totalStartsYTD, totalStarts)
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 9c3ec9c4-43c3-4e26-bd31-6123e15acd6c
+
+	measure 'Starts PY' =
+			
+			VAR totalStartsPY = CALCULATE([Total Housing Starts], SAMEPERIODLASTYEAR(DateTable_[Date]))
+			RETURN  totalStartsPY
+		formatString: 0.00
+		lineageTag: f0403849-f021-4a31-aeef-197448fb69b4
+
+	measure 'Starts YoY Change (%)' =
+			
+			var startsPY = [Starts PY]
+			var startsCY = SUM('CMHC Starts Historical'[Starts])
+			RETURN
+			   DIVIDE(startsCY-startsPY, startsPY)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 9b6485da-99f4-4577-8189-d9645505786f
+
+	measure 'Rolling Avg (3 Year)' =
+			
+			var totalY1=  CALCULATE([Total Housing Starts], DateTable_[Date])
+			var totalY2 =  [Starts PY]
+			var totalY3 = CALCULATE([Total Housing Starts], DATEADD(DateTable_[Date], -2, YEAR))
+			RETURN
+			    DIVIDE(totalY1+totalY2+totalY3, 3)
+		lineageTag: 03f197d6-b27c-44f3-bef2-454a59150ed9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'PrevYear Vacancy Rate' = ```
+			
+			var vacancyLY = CALCULATE([Vacancy rate (current selection)], SAMEPERIODLASTYEAR(DateTable_[Date]))
+			RETURN
+			        vacancyLY
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: fea85c63-15c0-473b-84a6-5ab1033e6e09
+
+	measure 'Vacancy rate (current selection)' =
+			
+			CALCULATE(AVERAGE('CMHC vacancy rates'[Vacancy Rate (%)]),
+			    USERELATIONSHIP('CMHC vacancy rates'[Date], DateTable_[Date]))
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 3a45b0c4-f776-4bb4-ae2e-a28e286b0a17
+
+	measure 'YoY Vacancy Change (%)' =
+			
+			var vacancyCY = [Vacancy rate (current selection)]
+			VAR vacancyLY = [PrevYear Vacancy Rate]
+			RETURN
+			    DIVIDE(vacancyCY-vacancyLY, vacancyLY)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 287d6766-276a-4a4a-8d59-530433ecb43f
+
+	measure 'Regional Starts 2024' = ```
+			
+			    SUM('CMHC starts by area'[Starts])
+			```
+		formatString: #,0
+		lineageTag: 4a1aff9a-defe-470c-a16a-264570c94b87
+
+	measure 'Share of Selected Starts (%)' = ```
+			
+			VAR totalStartsYTD = sum('CMHC Starts Historical'[Starts])
+			VAR totalStarts = CALCULATE([Total Housing Starts],
+			                            REMOVEFILTERS(DateTable_[Year]))
+			RETURN 
+			      DIVIDE(totalStartsYTD, totalStarts)
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 8822ae7c-64b9-4c89-8214-f87c9aa916af
+
+	measure 'Region Share of 2024 Starts (%)' = ```
+			
+			var regional2024= [Regional Starts 2024]
+			var allRegional2024 = CALCULATE(SUM('CMHC starts by area'[Starts]), 
+			    REMOVEFILTERS('DimRegion Type'[Region Type]),REMOVEFILTERS(DimRegion[Region]))
+			RETURN
+			    DIVIDE(regional2024, allRegional2024)
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 9580e2b5-6bc9-4a9d-a0ea-f8a661ac2a54
+
+	measure 'Starts per 1,000 Residents (2024)' =
+			
+			var regionalStarts2024 = [Regional Starts 2024]
+			var poulation2024 = SUM(FactHousing2024[Population])
+			RETURN
+			    DIVIDE(regionalStarts2024, poulation2024)*1000
+		lineageTag: 5472a50a-3b0c-40d8-a81b-3f3668014607
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Vacancy Change (pp)' =
+			
+			var vacancyCY = [Vacancy rate (current selection)]
+			VAR vacancyLY = [PrevYear Vacancy Rate]
+			RETURN
+			    (vacancyCY-vacancyLY)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 74bb98d3-0ca9-4194-8408-d42ed61e92f2
+
+	measure Starts = ```
+			
+			 sum('CMHC Starts Historical'[Starts])
+			```
+		formatString: 0
+		lineageTag: 6fad8065-4f91-4cce-afc2-75b5e86aa9c2
+
+	measure 'Vacancy Rate % 2024' =
+			
+			CALCULATE(
+			    AVERAGE('CMHC vacancy rates'[Vacancy Rate (%)]), 'CMHC vacancy rates'[Year]=2024,
+			    REMOVEFILTERS('DateTable_'))
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 5f4e58a5-cef9-4781-b52b-f47cf71cc2b7
+
+	measure 'Rolling Avg (3 Year) from 2024' =
+			
+			var totalY1=  CALCULATE(sum('CMHC Starts Historical'[Starts]), 'CMHC Starts Historical'[Year]=2024)
+			var totalY2 =  CALCULATE(sum('CMHC Starts Historical'[Starts]), 'CMHC Starts Historical'[Year]=2023)
+			var totalY3 = CALCULATE(sum('CMHC Starts Historical'[Starts]), 'CMHC Starts Historical'[Year]=2022)
+			RETURN
+			    DIVIDE(totalY1+totalY2+totalY3, 3)
+		lineageTag: 560b47bf-2ea2-4daa-86f2-4c53963aafe5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Rent-to-Income Ratio (%)' =
+			
+			DIVIDE(
+			AVERAGE(FactHousing2024[Rent-to-Income Ratio (%)]),
+			100)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 015880fa-612b-4623-ab6f-51f5cea72d72
+
+	measure 'Starts Rental PY' =
+			
+			VAR totalRentalStartsPY = CALCULATE([Total Rental Starts], SAMEPERIODLASTYEAR(DateTable_[Date]))
+			RETURN  totalRentalStartsPY
+		formatString: 0
+		lineageTag: 89a97207-c2fe-4d0c-92b7-7938c6e9a177
+
+	measure 'Starts Rental YoY Change (%)' =
+			
+			var startsRenatlPY = [Starts Rental PY]
+			var startsRentalCY = [Total Rental Starts]
+			RETURN
+			   DIVIDE(startsRentalCY-startsRenatlPY, startsRenatlPY)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: b8a1aba6-090c-4865-a502-f8ee02764752
+
+	column Column
+		isHidden
+		formatString: 0
+		lineageTag: 453c5d13-a82e-4577-a9eb-496d7fafa931
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Column]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Measure Table' = calculated
+		mode: import
+		source = Row("Column", BLANK())
+
+	annotation PBI_Id = 36021907ebcf4d1ba7c0a9f08109a9c5
+
+	annotation 436ba87b-9c83-4389-a31b-ebd06a36be98 = {"Expression":""}
+

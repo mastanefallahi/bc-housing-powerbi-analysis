@@ -1,0 +1,126 @@
+table 'Housing Metrics Fact Grouped'
+	lineageTag: 3a2bd50d-c13b-45a5-981a-e0df9feac114
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: a2921f88-9d88-45c8-9f32-7b8e0fdf2aab
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Population
+		dataType: double
+		lineageTag: 09949775-495e-4904-a889-07a3c77d48f5
+		summarizeBy: sum
+		sourceColumn: Population
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Average Household Income'
+		dataType: double
+		lineageTag: 58c9c64f-a4ec-42ee-a3c4-5817926ab4d9
+		summarizeBy: sum
+		sourceColumn: Average Household Income
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Average Home Price'
+		dataType: double
+		lineageTag: 12a563bf-7f4a-4025-9a48-e35f005cbc57
+		summarizeBy: sum
+		sourceColumn: Average Home Price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Average Condo Price'
+		dataType: double
+		lineageTag: aa8ba403-768b-4ffa-84b6-d4aadd3e0d4c
+		summarizeBy: sum
+		sourceColumn: Average Condo Price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Average Rent(1BR)'
+		dataType: double
+		lineageTag: 63e156cb-ca5a-47a2-b883-3ae6a2c4b7b2
+		summarizeBy: sum
+		sourceColumn: Average Rent(1BR)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Average Rent(2BR)'
+		dataType: double
+		lineageTag: 2ac859cb-4425-45f6-b45d-b3f9a9ed277d
+		summarizeBy: sum
+		sourceColumn: Average Rent(2BR)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Rent-to-Income Ratio (%)'
+		dataType: double
+		lineageTag: 2dc0d2d7-ef52-469e-a5bd-626e9b495742
+		summarizeBy: sum
+		sourceColumn: Rent-to-Income Ratio (%)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Rent per SqFt ($)'
+		dataType: double
+		lineageTag: 3006ef07-2bfc-499a-93d3-805f1f059d9c
+		summarizeBy: sum
+		sourceColumn: Rent per SqFt ($)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Date = DATE([Year], 1, 1)
+		formatString: dd/mm/yyyy
+		lineageTag: 9cd0ac38-7118-49ca-97a2-7bb2f5633477
+		summarizeBy: none
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	partition 'Housing Metrics Fact Grouped' = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("D:\Data analyst\sessions\7\Housing_Data.xlsx"), null, true),
+				    bc_housing_data_1990_2024_Sheet = Source{[Item="bc_housing_data_1990_2024",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(bc_housing_data_1990_2024_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Year", Int64.Type}, {"City", type text}, {"Population", Int64.Type}, {"Average Household Income", Int64.Type}, {"Average Home Price", Int64.Type}, {"Average Condo Price", Int64.Type}, {"Average Rent (1BR)", Int64.Type}, {"Average Rent (2BR)", Int64.Type}, {"Rent-to-Income Ratio (%)", type number}, {"Rent per SqFt ($)", type number}, {"Region Type", type text}}),
+				    #"Trimmed Text" = Table.TransformColumns(#"Changed Type",{{"Region Type", Text.Trim, type text}}),
+				    #"Capitalized Each Word" = Table.TransformColumns(#"Trimmed Text",{{"Region Type", Text.Proper, type text}, {"City", Text.Proper, type text}}),
+				    #"Trimmed Text1" = Table.TransformColumns(#"Capitalized Each Word",{{"City", Text.Trim, type text}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Trimmed Text1",{{"City", "Region"}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Renamed Columns",{"Region", "Region Type"}),
+				    #"Grouped Rows" = Table.Group(#"Removed Columns", {"Year"}, {{"Population", each List.Sum([Population]), type nullable number}, {"Average Household Income", each List.Average([Average Household Income]), type nullable number}, {"Average Home Price", each List.Average([Average Home Price]), type nullable number}, {"Average Condo Price", each List.Average([Average Condo Price]), type nullable number}, {"Average Rent(1BR)", each List.Average([#"Average Rent (1BR)"]), type nullable number}, {"Average Rent(2BR)", each List.Average([#"Average Rent (2BR)"]), type nullable number}, {"Rent-to-Income Ratio (%)", each List.Average([#"Rent-to-Income Ratio (%)"]), type nullable number}, {"Rent per SqFt ($)", each List.Average([#"Rent per SqFt ($)"]), type nullable number}})
+				in
+				    #"Grouped Rows"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

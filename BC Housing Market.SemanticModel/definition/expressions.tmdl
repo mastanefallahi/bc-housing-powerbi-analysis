@@ -1,0 +1,225 @@
+expression bc_housing_data_1990_2024 =
+		let
+		    Source = Excel.Workbook(File.Contents("D:\Data analyst\sessions\7\Housing_Data.xlsx"), null, true),
+		    bc_housing_data_1990_2024_Sheet = Source{[Item="bc_housing_data_1990_2024",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(bc_housing_data_1990_2024_Sheet, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Year", Int64.Type}, {"City", type text}, {"Population", Int64.Type}, {"Average Household Income", Int64.Type}, {"Average Home Price", Int64.Type}, {"Average Condo Price", Int64.Type}, {"Average Rent (1BR)", Int64.Type}, {"Average Rent (2BR)", Int64.Type}, {"Rent-to-Income Ratio (%)", type number}, {"Rent per SqFt ($)", type number}, {"Region Type", type text}})
+		in
+		    #"Changed Type"
+	lineageTag: 85a241ff-8191-41cd-aac9-6f1113b1c5f7
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'CMHC starts by area(row)' =
+		let
+		    Source = Excel.Workbook(File.Contents("D:\Data analyst\sessions\7\Housing_Data.xlsx"), null, true),
+		    #"CMHC starts by area_Sheet" = Source{[Item="CMHC starts by area",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"CMHC starts by area_Sheet", [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"British Columbia — Starts by Intended Market (In Census Metropolitan Areas, Census Agglomerations, and other, selected municipalities with at least 10,000 people)", type text}, {"Column2", type any}, {"Column3", type any}, {"Column4", type any}, {"Column5", type any}}),
+		    #"Removed Top Rows" = Table.Skip(#"Changed Type",1),
+		    #"Promoted Headers1" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Promoted Headers1",{{"Column1", type text}, {"Homeowner", Int64.Type}, {"Rental", Int64.Type}, {"Condo", Int64.Type}, {"All", Int64.Type}}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Changed Type1",{{"Column1", "Region"}}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Renamed Columns",{{"Region", Text.Trim, type text}}),
+		    #"Capitalized Each Word" = Table.TransformColumns(#"Trimmed Text",{{"Region", Text.Proper, type text}}),
+		    #"Unpivoted Columns" = Table.UnpivotOtherColumns(#"Capitalized Each Word", {"Region", "All"}, "Attribute", "Value"),
+		    #"Renamed Columns1" = Table.RenameColumns(#"Unpivoted Columns",{{"Attribute", "Housing Type"}, {"Value", "Starts"}}),
+		    #"Added Custom" = Table.AddColumn(#"Renamed Columns1", "Year", each 2024),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Added Custom",{{"Year", Int64.Type}})
+		in
+		    #"Changed Type2"
+	lineageTag: d39b6227-9270-496a-ae9f-626943d19bf6
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'CMHC starts historical(row)' =
+		let
+		    Source = Excel.Workbook(File.Contents("D:\Data analyst\sessions\7\Housing_Data.xlsx"), null, true),
+		    #"CMHC starts historical_Sheet" = Source{[Item="CMHC starts historical",Kind="Sheet"]}[Data],
+		    #"Removed Top Rows" = Table.Skip(#"CMHC starts historical_Sheet",2),
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Column1", Int64.Type}, {"Homeowner", Int64.Type}, {"Rental", Int64.Type}, {"Condo", Int64.Type}, {"All", Int64.Type}}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"Column1", "Year"}}),
+		    #"Unpivoted Columns" = Table.UnpivotOtherColumns(#"Renamed Columns", {"Year", "All"}, "Attribute", "Value"),
+		    #"Renamed Columns1" = Table.RenameColumns(#"Unpivoted Columns",{{"Attribute", "Housing Type"}, {"Value", "Starts"}}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Renamed Columns1",{"All"})
+		in
+		    #"Removed Columns"
+	lineageTag: dd9c46ab-1a65-4c10-a37e-db8f8c59ea7e
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression HomeownerT =
+		let
+		    Source = Excel.Workbook(File.Contents("D:\Data analyst\sessions\7\Housing_Data.xlsx"), null, true),
+		    #"CMHC starts historical_Sheet" = Source{[Item="CMHC starts historical",Kind="Sheet"]}[Data],
+		    #"Removed Top Rows" = Table.Skip(#"CMHC starts historical_Sheet",2),
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Column1", Int64.Type}, {"Homeowner", Int64.Type}, {"Rental", Int64.Type}, {"Condo", Int64.Type}, {"All", Int64.Type}}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"Column1", "Year"}}),
+		    #"Unpivoted Columns" = Table.UnpivotOtherColumns(#"Renamed Columns", {"Year", "All"}, "Attribute", "Value"),
+		    #"Renamed Columns1" = Table.RenameColumns(#"Unpivoted Columns",{{"Attribute", "Housing Type"}, {"Value", "Starts"}}),
+		    #"Filtered Rows" = Table.SelectRows(#"Renamed Columns1", each ([Housing Type] = "Homeowner")),
+		    #"Merged Queries" = Table.NestedJoin(#"Filtered Rows", {"Year"}, #"Housing Metrics Fact Grouped", {"Year"}, "Housing Metrics Fact Grouped", JoinKind.LeftOuter),
+		    #"Expanded Housing Metrics Fact Grouped" = Table.ExpandTableColumn(#"Merged Queries", "Housing Metrics Fact Grouped", {"Average Home Price"}, {"Housing Metrics Fact Grouped.Average Home Price"}),
+		    #"Renamed Columns2" = Table.RenameColumns(#"Expanded Housing Metrics Fact Grouped",{{"Housing Metrics Fact Grouped.Average Home Price", "Average Price"}})
+		in
+		    #"Renamed Columns2"
+	lineageTag: 4d2f7031-789e-403c-aa21-e4c179956e17
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression RentalT =
+		let
+		    Source = Excel.Workbook(File.Contents("D:\Data analyst\sessions\7\Housing_Data.xlsx"), null, true),
+		    #"CMHC starts historical_Sheet" = Source{[Item="CMHC starts historical",Kind="Sheet"]}[Data],
+		    #"Removed Top Rows" = Table.Skip(#"CMHC starts historical_Sheet",2),
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Column1", Int64.Type}, {"Homeowner", Int64.Type}, {"Rental", Int64.Type}, {"Condo", Int64.Type}, {"All", Int64.Type}}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"Column1", "Year"}}),
+		    #"Unpivoted Columns" = Table.UnpivotOtherColumns(#"Renamed Columns", {"Year", "All"}, "Attribute", "Value"),
+		    #"Renamed Columns1" = Table.RenameColumns(#"Unpivoted Columns",{{"Attribute", "Housing Type"}, {"Value", "Starts"}}),
+		    #"Filtered Rows" = Table.SelectRows(#"Renamed Columns1", each ([Housing Type] = "Rental")),
+		    #"Merged Queries" = Table.NestedJoin(#"Filtered Rows", {"Year"}, #"Housing Metrics Fact Grouped", {"Year"}, "Housing Metrics Fact Grouped", JoinKind.LeftOuter),
+		    #"Expanded Housing Metrics Fact Grouped" = Table.ExpandTableColumn(#"Merged Queries", "Housing Metrics Fact Grouped", {"Average Rent(2BR)"}, {"Housing Metrics Fact Grouped.Average Rent(2BR)"}),
+		    #"Renamed Columns2" = Table.RenameColumns(#"Expanded Housing Metrics Fact Grouped",{{"Housing Metrics Fact Grouped.Average Rent(2BR)", "Average Price"}})
+		in
+		    #"Renamed Columns2"
+	lineageTag: aa5ee42f-436c-484e-8757-e458c5c7ce50
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression CondoT =
+		let
+		    Source = Excel.Workbook(File.Contents("D:\Data analyst\sessions\7\Housing_Data.xlsx"), null, true),
+		    #"CMHC starts historical_Sheet" = Source{[Item="CMHC starts historical",Kind="Sheet"]}[Data],
+		    #"Removed Top Rows" = Table.Skip(#"CMHC starts historical_Sheet",2),
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Column1", Int64.Type}, {"Homeowner", Int64.Type}, {"Rental", Int64.Type}, {"Condo", Int64.Type}, {"All", Int64.Type}}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"Column1", "Year"}}),
+		    #"Unpivoted Columns" = Table.UnpivotOtherColumns(#"Renamed Columns", {"Year", "All"}, "Attribute", "Value"),
+		    #"Renamed Columns1" = Table.RenameColumns(#"Unpivoted Columns",{{"Attribute", "Housing Type"}, {"Value", "Starts"}}),
+		    #"Filtered Rows" = Table.SelectRows(#"Renamed Columns1", each ([Housing Type] = "Condo")),
+		    #"Merged Queries" = Table.NestedJoin(#"Filtered Rows", {"Year"}, #"Housing Metrics Fact Grouped", {"Year"}, "Housing Metrics Fact Grouped", JoinKind.LeftOuter),
+		    #"Expanded Housing Metrics Fact Grouped" = Table.ExpandTableColumn(#"Merged Queries", "Housing Metrics Fact Grouped", {"Average Condo Price"}, {"Housing Metrics Fact Grouped.Average Condo Price"}),
+		    #"Renamed Columns2" = Table.RenameColumns(#"Expanded Housing Metrics Fact Grouped",{{"Housing Metrics Fact Grouped.Average Condo Price", "Average Price"}})
+		in
+		    #"Renamed Columns2"
+	lineageTag: 49de074b-19c1-452a-9d89-98f04a69af7e
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression HomeownerR =
+		let
+		    Source = Excel.Workbook(File.Contents("D:\Data analyst\sessions\7\Housing_Data.xlsx"), null, true),
+		    #"CMHC starts by area_Sheet" = Source{[Item="CMHC starts by area",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"CMHC starts by area_Sheet", [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"British Columbia — Starts by Intended Market (In Census Metropolitan Areas, Census Agglomerations, and other, selected municipalities with at least 10,000 people)", type text}, {"Column2", type any}, {"Column3", type any}, {"Column4", type any}, {"Column5", type any}}),
+		    #"Removed Top Rows" = Table.Skip(#"Changed Type",1),
+		    #"Promoted Headers1" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Promoted Headers1",{{"Column1", type text}, {"Homeowner", Int64.Type}, {"Rental", Int64.Type}, {"Condo", Int64.Type}, {"All", Int64.Type}}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Changed Type1",{{"Column1", "Region"}}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Renamed Columns",{{"Region", Text.Trim, type text}}),
+		    #"Capitalized Each Word" = Table.TransformColumns(#"Trimmed Text",{{"Region", Text.Proper, type text}}),
+		    #"Unpivoted Columns" = Table.UnpivotOtherColumns(#"Capitalized Each Word", {"Region", "All"}, "Attribute", "Value"),
+		    #"Renamed Columns1" = Table.RenameColumns(#"Unpivoted Columns",{{"Attribute", "Housing Type"}, {"Value", "Starts"}}),
+		    #"Added Custom" = Table.AddColumn(#"Renamed Columns1", "Year", each 2024),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Added Custom",{{"Year", Int64.Type}}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Changed Type2",{"All"}),
+		    #"Filtered Rows" = Table.SelectRows(#"Removed Columns", each ([Housing Type] = "Homeowner")),
+		    #"Merged Queries" = Table.NestedJoin(#"Filtered Rows", {"Region"}, FactHousing2024, {"Region"}, "FactHousing2024", JoinKind.LeftOuter),
+		    #"Expanded FactHousing2024" = Table.ExpandTableColumn(#"Merged Queries", "FactHousing2024", {"Average Home Price", "Region Type"}, {"FactHousing2024.Average Home Price", "FactHousing2024.Region Type"}),
+		    #"Renamed Columns2" = Table.RenameColumns(#"Expanded FactHousing2024",{{"FactHousing2024.Average Home Price", "Average Price"}, {"FactHousing2024.Region Type", "Region Type"}})
+		in
+		    #"Renamed Columns2"
+	lineageTag: 3b381782-8e11-491f-8caf-959196739f5c
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression RentalR =
+		let
+		    Source = Excel.Workbook(File.Contents("D:\Data analyst\sessions\7\Housing_Data.xlsx"), null, true),
+		    #"CMHC starts by area_Sheet" = Source{[Item="CMHC starts by area",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"CMHC starts by area_Sheet", [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"British Columbia — Starts by Intended Market (In Census Metropolitan Areas, Census Agglomerations, and other, selected municipalities with at least 10,000 people)", type text}, {"Column2", type any}, {"Column3", type any}, {"Column4", type any}, {"Column5", type any}}),
+		    #"Removed Top Rows" = Table.Skip(#"Changed Type",1),
+		    #"Promoted Headers1" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Promoted Headers1",{{"Column1", type text}, {"Homeowner", Int64.Type}, {"Rental", Int64.Type}, {"Condo", Int64.Type}, {"All", Int64.Type}}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Changed Type1",{{"Column1", "Region"}}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Renamed Columns",{{"Region", Text.Trim, type text}}),
+		    #"Capitalized Each Word" = Table.TransformColumns(#"Trimmed Text",{{"Region", Text.Proper, type text}}),
+		    #"Unpivoted Columns" = Table.UnpivotOtherColumns(#"Capitalized Each Word", {"Region", "All"}, "Attribute", "Value"),
+		    #"Renamed Columns1" = Table.RenameColumns(#"Unpivoted Columns",{{"Attribute", "Housing Type"}, {"Value", "Starts"}}),
+		    #"Added Custom" = Table.AddColumn(#"Renamed Columns1", "Year", each 2024),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Added Custom",{{"Year", Int64.Type}}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Changed Type2",{"All"}),
+		    #"Filtered Rows" = Table.SelectRows(#"Removed Columns", each ([Housing Type] = "Rental")),
+		    #"Merged Queries" = Table.NestedJoin(#"Filtered Rows", {"Region"}, FactHousing2024, {"Region"}, "FactHousing2024", JoinKind.LeftOuter),
+		    #"Expanded FactHousing2024" = Table.ExpandTableColumn(#"Merged Queries", "FactHousing2024", {"Average Rent (2BR)", "Region Type"}, {"FactHousing2024.Average Rent (2BR)", "FactHousing2024.Region Type"}),
+		    #"Renamed Columns2" = Table.RenameColumns(#"Expanded FactHousing2024",{{"FactHousing2024.Average Rent (2BR)", "Average Price"}, {"FactHousing2024.Region Type", "Region Type"}})
+		in
+		    #"Renamed Columns2"
+	lineageTag: 2100544e-7329-490a-a413-e1829d83e70a
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression CondoR =
+		let
+		    Source = Excel.Workbook(File.Contents("D:\Data analyst\sessions\7\Housing_Data.xlsx"), null, true),
+		    #"CMHC starts by area_Sheet" = Source{[Item="CMHC starts by area",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"CMHC starts by area_Sheet", [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"British Columbia — Starts by Intended Market (In Census Metropolitan Areas, Census Agglomerations, and other, selected municipalities with at least 10,000 people)", type text}, {"Column2", type any}, {"Column3", type any}, {"Column4", type any}, {"Column5", type any}}),
+		    #"Removed Top Rows" = Table.Skip(#"Changed Type",1),
+		    #"Promoted Headers1" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Promoted Headers1",{{"Column1", type text}, {"Homeowner", Int64.Type}, {"Rental", Int64.Type}, {"Condo", Int64.Type}, {"All", Int64.Type}}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Changed Type1",{{"Column1", "Region"}}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Renamed Columns",{{"Region", Text.Trim, type text}}),
+		    #"Capitalized Each Word" = Table.TransformColumns(#"Trimmed Text",{{"Region", Text.Proper, type text}}),
+		    #"Unpivoted Columns" = Table.UnpivotOtherColumns(#"Capitalized Each Word", {"Region", "All"}, "Attribute", "Value"),
+		    #"Renamed Columns1" = Table.RenameColumns(#"Unpivoted Columns",{{"Attribute", "Housing Type"}, {"Value", "Starts"}}),
+		    #"Added Custom" = Table.AddColumn(#"Renamed Columns1", "Year", each 2024),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Added Custom",{{"Year", Int64.Type}}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Changed Type2",{"All"}),
+		    #"Filtered Rows" = Table.SelectRows(#"Removed Columns", each ([Housing Type] = "Condo")),
+		    #"Merged Queries" = Table.NestedJoin(#"Filtered Rows", {"Region"}, FactHousing2024, {"Region"}, "FactHousing2024", JoinKind.LeftOuter),
+		    #"Expanded FactHousing2024" = Table.ExpandTableColumn(#"Merged Queries", "FactHousing2024", {"Average Condo Price", "Region Type"}, {"FactHousing2024.Average Condo Price", "FactHousing2024.Region Type"}),
+		    #"Renamed Columns2" = Table.RenameColumns(#"Expanded FactHousing2024",{{"FactHousing2024.Average Condo Price", "Average Price"}, {"FactHousing2024.Region Type", "Region Type"}})
+		in
+		    #"Renamed Columns2"
+	lineageTag: 9ba57e00-f6d0-4ee5-af50-09593e51a3b9
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression DateTable =
+		let
+		    StartYear = 1990,
+		    EndYear = 2024,
+		    YearList = {StartYear..EndYear},
+		    DateTable = Table.FromList(YearList, Splitter.SplitByNothing(), {"Year"}),
+		    #"Changed Type" = Table.TransformColumnTypes(DateTable,{{"Year", Int64.Type}})
+		in
+		    #"Changed Type"
+	lineageTag: 9c15c118-1d9b-41ea-b339-068929594dfa
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

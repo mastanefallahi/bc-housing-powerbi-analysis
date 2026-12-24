@@ -1,0 +1,70 @@
+table DateTable_
+	lineageTag: ec75fe11-86d2-44cc-a075-c6461b5ce305
+
+	column Date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: dc8ad3bf-74e0-4d12-928e-d9d53f7062c9
+		summarizeBy: none
+		sourceColumn: Date
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: b6c264d3-b7bd-4596-8169-ba0aa0a8b973
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month = ```
+			MONTH([Date]) 
+			```
+		formatString: 0
+		lineageTag: 89fdbba0-e6fa-43fd-a985-688fe0332ad0
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Day = day([Date])
+		formatString: 0
+		lineageTag: 650918dc-c27b-40a3-8bba-ea0abbcda7e1
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DateTable_ = m
+		mode: import
+		source = ```
+				let
+				    StartDate = #date(1990,1,1),
+				    EndDate = #date(2024,12,31),
+				 
+				    // generate the list of dates between Start and End
+				    DateList = List.Dates(
+				        StartDate,
+				        Duration.Days( EndDate - StartDate ) + 1,
+				        #duration(1,0,0,0)               // step = 1 day
+				    ),
+				 
+				    // turn list into a table
+				    DateTable = Table.FromList(DateList, Splitter.SplitByNothing(), {"Date"}),
+				 
+				    // add helper columns
+				    AddYear = Table.AddColumn(DateTable, "Year", each Date.Year([Date]), Int64.Type)
+				in
+				    AddYear
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,66 @@
+table 'CMHC starts by area'
+	lineageTag: ef1c7efa-4607-4a05-bd63-87f37ad28b08
+
+	column Region
+		dataType: string
+		lineageTag: 1387a66b-b739-4f89-8a79-fb9f7b9464b3
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Housing Type'
+		dataType: string
+		lineageTag: e0618a88-fb9c-4e83-923c-a6af73ee75ee
+		summarizeBy: none
+		sourceColumn: Housing Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column Starts
+		dataType: int64
+		formatString: 0
+		lineageTag: d64762ad-1e37-4a59-8795-672b34a41f3b
+		summarizeBy: sum
+		sourceColumn: Starts
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: ee8cb673-b356-4bbb-9ba1-f3811e97ffbd
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Average Price'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 8ae813e8-3c0b-4250-bf0a-15ff146dfd9e
+		summarizeBy: sum
+		sourceColumn: Average Price
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Region Type'
+		dataType: string
+		lineageTag: f6a28251-0a69-4bc6-bbe4-923ecdf2a61b
+		summarizeBy: none
+		sourceColumn: Region Type
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'CMHC starts by area' = m
+		mode: import
+		source =
+				let
+				    Source = Table.Combine({CondoR, RentalR, HomeownerR})
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

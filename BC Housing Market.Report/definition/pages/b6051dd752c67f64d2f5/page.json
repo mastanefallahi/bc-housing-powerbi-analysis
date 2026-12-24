@@ -1,0 +1,103 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "b6051dd752c67f64d2f5",
+  "displayName": "Trend Analysis",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "pageBinding": {
+    "name": "8632ecb2c003669645fa",
+    "type": "Default",
+    "parameters": []
+  },
+  "objects": {
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#DDE4FB'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "50D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F4F7FE'"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "dc69f0b2b9abba8816ea",
+      "target": "3a0135b0fdd942e9cf97",
+      "type": "NoFilter"
+    },
+    {
+      "source": "dc69f0b2b9abba8816ea",
+      "target": "c634f6c507fa966b165d",
+      "type": "NoFilter"
+    },
+    {
+      "source": "dc69f0b2b9abba8816ea",
+      "target": "f1fea23ae2a17b36a53b",
+      "type": "DataFilter"
+    },
+    {
+      "source": "dc69f0b2b9abba8816ea",
+      "target": "f4e8ff961dc38a4437d8",
+      "type": "DataFilter"
+    },
+    {
+      "source": "dc69f0b2b9abba8816ea",
+      "target": "bdd3b08dc0f1eb457c65",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f4e8ff961dc38a4437d8",
+      "target": "9ecbfd4e4dd73c3c56a5",
+      "type": "DataFilter"
+    },
+    {
+      "source": "f4e8ff961dc38a4437d8",
+      "target": "8e35a1ef7f9b9fdc6fef",
+      "type": "DataFilter"
+    },
+    {
+      "source": "dc69f0b2b9abba8816ea",
+      "target": "9ecbfd4e4dd73c3c56a5",
+      "type": "NoFilter"
+    },
+    {
+      "source": "dc69f0b2b9abba8816ea",
+      "target": "8e35a1ef7f9b9fdc6fef",
+      "type": "NoFilter"
+    }
+  ]
+}

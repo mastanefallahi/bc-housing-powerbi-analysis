@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "BC Housing Market"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "71186299-34cb-46ac-bbe4-8d3fb8afde75"
+  }
+}

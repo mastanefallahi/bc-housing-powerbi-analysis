@@ -1,0 +1,60 @@
+relationship AutoDetected_92cfb302-6bb6-4807-a209-f0eef2d21900
+	fromColumn: 'CMHC Starts Historical'.'Housing Type'
+	toColumn: DimHousingType.'Housing Type'
+
+relationship AutoDetected_601253f2-4ee7-4c57-b68f-5ed65cc51c6c
+	fromColumn: 'CMHC starts by area'.'Housing Type'
+	toColumn: DimHousingType.'Housing Type'
+
+relationship AutoDetected_fe5f3987-568f-4df5-af90-89b86bb2cc2a
+	isActive: false
+	fromColumn: 'CMHC starts by area'.Region
+	toColumn: FactHousing2024.Region
+
+relationship AutoDetected_a575ce43-a618-4c97-a298-5d452624c27c
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: DimRegion.Region
+	toColumn: FactHousing2024.Region
+
+relationship AutoDetected_cabd0532-bdc9-444a-afb5-4e3bf6e3e5ed
+	fromColumn: FactHousing2024.'Region Type'
+	toColumn: 'DimRegion Type'.'Region Type'
+
+relationship 55eb6bdf-8621-1f77-a473-0923b54d12f5
+	fromColumn: 'CMHC starts by area'.Region
+	toColumn: DimRegion.Region
+
+relationship AutoDetected_65f9ce86-5746-47f1-b683-aa910bccd8b6
+	isActive: false
+	fromColumn: 'CMHC starts by area'.'Region Type'
+	toColumn: 'DimRegion Type'.'Region Type'
+
+relationship a0206507-7c08-1185-be57-f00f27eaebe2
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: 'Housing Metrics Fact Grouped'.Date
+	toColumn: DateTable_.Date
+
+relationship 40d41920-5962-331e-2868-19b9b9892932
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: 'CMHC Starts Historical'.Date
+	toColumn: DateTable_.Date
+
+relationship 89575c1e-e68f-4671-9e7b-533fb3edddb6
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'CMHC vacancy rates'.Date
+	toColumn: LocalDateTable_c71f9440-9795-476c-9738-470c00219b4f.Date
+
+relationship f457107c-09f4-bd8e-a569-d2e3654c1291
+	isActive: false
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: DateTable_.Date
+	toColumn: 'CMHC vacancy rates'.Date
+
+relationship 4145b67b-972c-4137-78cb-04c8ab6b41f6
+	fromColumn: DateTable_.Year
+	toColumn: 'CMHC vacancy rates'.Year
+

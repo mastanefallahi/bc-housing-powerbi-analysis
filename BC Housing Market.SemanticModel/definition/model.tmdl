@@ -1,0 +1,30 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["bc_housing_data_1990_2024","CMHC starts by area(row)","CMHC starts historical(row)","CMHC vacancy rates","Housing Metrics Fact Grouped","HomeownerT","RentalT","CondoT","CMHC Starts Historical","FactHousing2024","HomeownerR","RentalR","CondoR","CMHC starts by area","DimRegion","DimRegion Type","DimHousingType","DateTable","DateTable_"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table 'CMHC vacancy rates'
+ref table 'Housing Metrics Fact Grouped'
+ref table 'CMHC Starts Historical'
+ref table FactHousing2024
+ref table 'CMHC starts by area'
+ref table DimRegion
+ref table 'DimRegion Type'
+ref table DimHousingType
+ref table DateTable_
+ref table 'Measure Table'
+ref table DateTableTemplate_fe843e13-60d2-4c67-b747-670c22bef3b6
+ref table LocalDateTable_c71f9440-9795-476c-9738-470c00219b4f
+
+ref cultureInfo en-US
+

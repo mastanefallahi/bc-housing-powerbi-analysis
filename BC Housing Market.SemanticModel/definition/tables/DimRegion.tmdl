@@ -1,0 +1,27 @@
+table DimRegion
+	lineageTag: 11e139b3-2536-4d61-bfc3-ed028fe1093d
+
+	column Region
+		dataType: string
+		lineageTag: 78def30b-ee1c-4ab8-a7ea-0ccb453a89ec
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimRegion = m
+		mode: import
+		source =
+				let
+				    Source = #"CMHC starts by area",
+				    #"Removed Columns" = Table.RemoveColumns(Source,{"Housing Type", "Starts", "Year", "Average Price"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Columns"),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Removed Duplicates",{"Region Type"}),
+				    #"Removed Duplicates1" = Table.Distinct(#"Removed Columns1")
+				in
+				    #"Removed Duplicates1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

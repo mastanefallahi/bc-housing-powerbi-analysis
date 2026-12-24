@@ -1,0 +1,72 @@
+table 'CMHC Starts Historical'
+	lineageTag: bd3879e6-0f3d-44f1-aa7f-45f811fc3652
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 5de14389-9a1b-45e0-9435-dd1f2c96eb75
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column All
+		dataType: int64
+		formatString: 0
+		lineageTag: 0e2ba20d-f436-48ad-8d81-be0e9ec59ff1
+		summarizeBy: sum
+		sourceColumn: All
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Housing Type'
+		dataType: string
+		lineageTag: a0f1ccbc-7eba-464f-bc75-5dfe53e62783
+		summarizeBy: none
+		sourceColumn: Housing Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column Starts
+		dataType: int64
+		formatString: 0
+		lineageTag: c9fe99ad-be66-4229-8bc1-6bf4b8bbb619
+		summarizeBy: sum
+		sourceColumn: Starts
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Average Price'
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 22a705c0-3a6c-44bb-bda5-2b61f92806af
+		summarizeBy: sum
+		sourceColumn: Average Price
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date = IF('CMHC Starts Historical'[Housing Type]= "Condo", Date('CMHC Starts Historical'[Year],1,1),(IF('CMHC Starts Historical'[Housing Type]="Homeowner",DATE('CMHC Starts Historical'[Year],1,2),DATE('CMHC Starts Historical'[Year],1,3))))
+		formatString: dd/mm/yyyy
+		lineageTag: 3d0d533d-1f87-4890-b69b-c599ec437eb8
+		summarizeBy: none
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	partition 'CMHC Starts Historical' = m
+		mode: import
+		source =
+				let
+				    Source = Table.Combine({CondoT, HomeownerT, RentalT})
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

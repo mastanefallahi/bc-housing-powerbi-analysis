@@ -1,0 +1,25 @@
+table DimHousingType
+	lineageTag: 36ffd08d-298e-4c67-8e37-790f8345cde4
+
+	column 'Housing Type'
+		dataType: string
+		lineageTag: a042d23e-56df-4072-a987-f7a3a0a8677e
+		summarizeBy: none
+		sourceColumn: Housing Type
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimHousingType = m
+		mode: import
+		source =
+				let
+				    Source = #"CMHC Starts Historical",
+				    #"Removed Columns" = Table.RemoveColumns(Source,{"Year", "All", "Starts", "Average Price"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Columns")
+				in
+				    #"Removed Duplicates"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

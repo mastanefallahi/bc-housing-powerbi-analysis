@@ -1,0 +1,70 @@
+table 'CMHC vacancy rates'
+	lineageTag: 91e75b64-74c4-4084-92f4-fe78f9a7891f
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 8a3b1600-8139-4ddd-b078-1d1c0a311805
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: string
+		lineageTag: d271a936-bd3a-4306-943e-6a85b05cd572
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Vacancy Rate (%)'
+		dataType: double
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: a2cc0f44-9557-495e-886f-f12d03d63a99
+		summarizeBy: sum
+		sourceColumn: Vacancy Rate (%)
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date = DATE([Year], 10, 1)
+		formatString: dd/mm/yyyy
+		lineageTag: 7f9da490-4e56-4974-a668-b3b80e745b29
+		summarizeBy: none
+
+		variation Variation
+			isDefault
+			relationship: 89575c1e-e68f-4671-9e7b-533fb3edddb6
+			defaultHierarchy: LocalDateTable_c71f9440-9795-476c-9738-470c00219b4f.'Date Hierarchy'
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	partition 'CMHC vacancy rates' = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("D:\Data analyst\sessions\7\Housing_Data.xlsx"), null, true),
+				    #"CMHC vacancy rates_Sheet" = Source{[Item="CMHC vacancy rates",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"CMHC vacancy rates_Sheet", [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"British Columbia — Historical Vacancy Rates by Bedroom Type  ", type text}, {"Column2", type any}, {"Column3", type text}}),
+				    #"Removed Top Rows" = Table.Skip(#"Changed Type",1),
+				    #"Promoted Headers1" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+				    #"Removed Columns" = Table.RemoveColumns(#"Promoted Headers1",{"Column3"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Columns",{{"Total", "Vacancy Rate (%)"}}),
+				    #"Split Column by Delimiter" = Table.SplitColumn(#"Renamed Columns", "Column1", Splitter.SplitTextByDelimiter(" ", QuoteStyle.Csv), {"Column1.1", "Column1.2"}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Split Column by Delimiter",{{"Column1.1", Int64.Type}, {"Column1.2", type text}}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Changed Type1",{{"Column1.1", "Year"}, {"Column1.2", "Month"}}),
+				    #"Divided Column" = Table.TransformColumns(#"Renamed Columns1", {{"Vacancy Rate (%)", each _ / 100, type number}})
+				in
+				    #"Divided Column"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

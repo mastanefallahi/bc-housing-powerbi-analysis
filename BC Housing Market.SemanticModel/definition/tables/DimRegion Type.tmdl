@@ -1,0 +1,25 @@
+table 'DimRegion Type'
+	lineageTag: aae1f544-470a-4d5d-aaac-e7b18a4b9b0d
+
+	column 'Region Type'
+		dataType: string
+		lineageTag: 32cacf45-4305-4050-8dc8-9e55eac9a767
+		summarizeBy: none
+		sourceColumn: Region Type
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'DimRegion Type' = m
+		mode: import
+		source =
+				let
+				    Source = FactHousing2024,
+				    #"Removed Columns" = Table.RemoveColumns(Source,{"Year", "Region", "Population", "Average Household Income", "Average Home Price", "Average Condo Price", "Average Rent (1BR)", "Average Rent (2BR)", "Rent-to-Income Ratio (%)", "Rent per SqFt ($)"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Columns")
+				in
+				    #"Removed Duplicates"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

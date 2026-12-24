@@ -1,0 +1,151 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 656.23186636662138,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 936.95807601535535,
+            "y": 186.40555938301074
+          },
+          "nodeIndex": "CMHC starts by area",
+          "nodeLineageTag": "ef1c7efa-4607-4a05-bd63-87f37ad28b08",
+          "size": {
+            "height": 221.25,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 651.6849537975088,
+            "y": 152.74360226067586
+          },
+          "nodeIndex": "CMHC Starts Historical",
+          "nodeLineageTag": "bd3879e6-0f3d-44f1-aa7f-45f811fc3652",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 10
+        },
+        {
+          "location": {
+            "x": 310.30306741449414,
+            "y": 154.95808245067602
+          },
+          "nodeIndex": "CMHC vacancy rates",
+          "nodeLineageTag": "91e75b64-74c4-4084-92f4-fe78f9a7891f",
+          "size": {
+            "height": 172.28985507246375,
+            "width": 234
+          },
+          "zIndex": 14
+        },
+        {
+          "location": {
+            "x": 323.75,
+            "y": 533.12843617675469
+          },
+          "nodeIndex": "DateTable_",
+          "nodeLineageTag": "ec75fe11-86d2-44cc-a075-c6461b5ce305",
+          "size": {
+            "height": 181.62318840579712,
+            "width": 234
+          },
+          "zIndex": 13
+        },
+        {
+          "location": {
+            "x": 521.34871533586045,
+            "y": 6.0298830076940817
+          },
+          "nodeIndex": "DimHousingType",
+          "nodeLineageTag": "36ffd08d-298e-4c67-8e37-790f8345cde4",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 12
+        },
+        {
+          "location": {
+            "x": 931.00663035252626,
+            "y": 0
+          },
+          "nodeIndex": "DimRegion",
+          "nodeLineageTag": "11e139b3-2536-4d61-bfc3-ed028fe1093d",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 9
+        },
+        {
+          "location": {
+            "x": 870.06913814772872,
+            "y": 514.713948593569
+          },
+          "nodeIndex": "DimRegion Type",
+          "nodeLineageTag": "aae1f544-470a-4d5d-aaac-e7b18a4b9b0d",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 1269.0834998514613,
+            "y": 134.13193842721537
+          },
+          "nodeIndex": "FactHousing2024",
+          "nodeLineageTag": "f13925c3-46c2-46ed-be17-97a9c9e031a6",
+          "size": {
+            "height": 366.66666666666663,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 142.80095885519282
+          },
+          "nodeIndex": "Housing Metrics Fact Grouped",
+          "nodeLineageTag": "3a2bd50d-c13b-45a5-981a-e0df9feac114",
+          "size": {
+            "height": 296,
+            "width": 268.78260869565219
+          },
+          "zIndex": 11
+        },
+        {
+          "location": {
+            "x": 1776.21393463407,
+            "y": 212.44827605939184
+          },
+          "nodeIndex": "Measure Table",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 69,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}
